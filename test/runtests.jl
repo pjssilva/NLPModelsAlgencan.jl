@@ -8,6 +8,7 @@ include("problems/autodiff/hs104.jl")
 
 @testset "Autodiff basic tests" begin
     stats = algencan(hs104())
+    @test stats.status_reliable && stats.solution_reliable && stats.multipliers_reliable
     @test stats.status == :first_order
     @test stats.objective ≈ 3.951163439 rtol = 1.0e-6
     @test stats.solution ≈
