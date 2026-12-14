@@ -121,6 +121,7 @@ mutable struct AlgencanSolver <: AbstractOptimizationSolver
     # bound
     j_row_inds::Vector{Int}         # NNZ row indexes of sparse const. Jacobian.
     j_col_inds::Vector{Int}         # NNZ col indexes of sparse const. Jacobian.
+    has_hessian::Bool
     h_row_inds::Vector{Int}         # NNZ row indexes of sparse Lag. Hessian.
     h_col_inds::Vector{Int}         # NNZ col indexes of sparse Lag. Hessian.
     is_equality::Vector{UInt8}      # 1 if equality, 0 if inequality
@@ -161,7 +162,8 @@ mutable struct AlgencanSolver <: AbstractOptimizationSolver
 
         jrow_inds, jcol_inds = jac_structure(nlp)
         solver.j_row_inds, solver.j_col_inds = jrow_inds .- 1, jcol_inds .- 1
-        hrow_inds, hcol_inds = hess_structure(nlp)
+        solver.has_hessian = NLPModels.get_hess_available(nlp)
+        hrow_inds, hcol_inds = solver.has_hessian ? hess_structure(nlp) : (Int[], Int[])
         solver.h_row_inds, solver.h_col_inds = hrow_inds .- 1, hcol_inds .- 1
 
         solver.options = Dict(:epsfeas => atol, :epsopt => atol, :efstain => sqrt.(atol),
@@ -340,7 +342,7 @@ function SolverCore.solve!(solver::AlgencanSolver, nlp::AbstractNLPModel,
     coded = zeros(UInt8, 11)
     coded[7] = UInt8(1)
     coded[8] = UInt8(1)
-    coded[10] = UInt8(1)
+    coded[10] = solver.has_hessian
     coded[11] = UInt8(0)
     checkder = UInt8(0)
 
