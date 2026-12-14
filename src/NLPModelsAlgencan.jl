@@ -500,18 +500,17 @@ function SolverCore.solve!(solver::AlgencanSolver, nlp::AbstractNLPModel,
     # Recover status information
     solver.status = find_status(solver, cnorm[1], snorm[1], nlpsupn[1], Int(inform[1]))
 
-    Δt = (time_ns() - start_time) / 1.0e+9
-
     SolverCore.reset!(stats)
-    stats.status = solver.status
-    stats.solution = solver.x
-    stats.objective = solver.obj_val
-    stats.dual_feas = max(nlpsupn[1], snorm[1])
-    stats.primal_feas = cnorm[1]
-    stats.elapsed_time = Δt
-    stats.multipliers = solver.mult[1:(solver.m)]
-    stats.solver_specific = Dict(:nfc => solver.nfc, :ngjac => solver.ngjac,
-                                 :nhl => solver.nhl, :nhlp => solver.nhlp)
+    SolverCore.set_status!(stats, solver.status)
+    SolverCore.set_solution!(stats, solver.x)
+    SolverCore.set_objective!(stats, solver.obj_val)
+    SolverCore.set_residuals!(stats, cnorm[1], max(nlpsupn[1], snorm[1]))
+    SolverCore.set_constraint_multipliers!(stats, solver.mult)
+    SolverCore.set_solver_specific!(stats, :nfc, solver.nfc)
+    SolverCore.set_solver_specific!(stats, :ngjac, solver.ngjac)
+    SolverCore.set_solver_specific!(stats, :nhl, solver.nhl)
+    SolverCore.set_solver_specific!(stats, :nhlp, solver.nhlp)
+    SolverCore.set_time!(stats, (time_ns() - start_time) / 1.0e+9)
     return stats
 end
 
